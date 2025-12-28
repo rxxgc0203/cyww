@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简易财务管理系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --info: #4895ef;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --border: #dee2e6;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1.5rem 0;
+            box-shadow: var(--shadow);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .logo i {
+            font-size: 1.8rem;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-weight: bold;
+        }
+        
+        nav {
+            background-color: white;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        
+        .nav-links li {
+            flex: 1;
+        }
+        
+        .nav-links a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem;
+            text-decoration: none;
+            color: var(--gray);
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--primary);
+            background-color: rgba(67, 97, 238, 0.05);
+            border-bottom-color: var(--primary);
+        }
+        
+        .nav-links i {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+        
+        main {
+            padding: 2rem 0;
+        }
+        
+        .section {
+            display: none;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary);
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        th {
+            background-color: rgba(67, 97, 238, 0.05);
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        tr:hover {
+            background-color: rgba(67, 97, 238, 0.03);
+        }
+        
+        .amount-income {
+            color: var(--success);
+            font-weight: 600;
+        }
+        
+        .amount-expense {
+            color: var(--danger);
+            font-weight: 600;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .action-btn {
+            padding: 0.25rem 0.5rem;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+        
+        .action-btn.edit {
+            background-color: var(--info);
+            color: white;
+        }
+        
+        .action-btn.delete {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .stat-card.income {
+            border-top: 4px solid var(--success);
+        }
+        
+        .stat-card.expense {
+            border-top: 4px solid var(--danger);
+        }
+        
+        .stat-card.balance {
+            border-top: 4px solid var(--primary);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+        }
+        
+        .stat-card.income .stat-value {
+            color: var(--success);
+        }
+        
+        .stat-card.expense .stat-value {
+            color: var(--danger);
+        }
+        
+        .stat-card.balance .stat-value {
+            color: var(--primary);
+        }
+        
+        .chart-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .chart-box {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+        }
+        
+        footer {
+            background-color: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 1.5rem 0;
+            margin-top: 2rem;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            width: 90%;
+            max-width: 500px;
+            padding: 1.5rem;
+            animation: modalFadeIn 0.3s ease;
+        }
+        
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .chart-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-box {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-chart-line"></i>
+                    <span>财务管理系统</span>
+                </div>
+                <div class="user-info">
+                    <span>王小明</span>
+                    <div class="avatar">王</div>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <nav>
+        <div class="container">
+            <ul class="nav-links">
+                <li><a href="#expenses" class="active"><i class="fas fa-receipt"></i>费用报销</a></li>
+                <li><a href="#funds"><i class="fas fa-wallet"></i>资金管理</a></li>
+                <li><a href="#reports"><i class="fas fa-chart-pie"></i>报表中心</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <main class="container">
+        <!-- 费用报销部分 -->
+        <section id="expenses" class="section active">
+            <div class="section-header">
+                <h2 class="section-title">费用报销</h2>
+                <button class="btn btn-primary" id="addExpenseBtn">新增报销</button>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="expense-filter">筛选类型</label>
+                    <select id="expense-filter">
+                        <option value="all">全部</option>
+                        <option value="travel">差旅费</option>
+                        <option value="meal">餐饮费</option>
+                        <option value="office">办公费</option>
+                        <option value="other">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="expense-date-filter">日期范围</label>
+                    <input type="date" id="expense-date-filter">
+                </div>
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>日期</th>
+                        <th>类型</th>
+                        <th>金额</th>
+                        <th>描述</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="expenseTableBody">
+                    <!-- 费用记录将通过JavaScript动态添加 -->
+                </tbody>
+            </table>
+        </section>
+        
+        <!-- 资金管理部分 -->
+        <section id="funds" class="section">
+            <div class="section-header">
+                <h2 class="section-title">资金管理</h2>
+                <button class="btn btn-primary" id="addFundBtn">新增记录</button>
+            </div>
+            
+            <div class="stats-cards">
+                <div class="stat-card income">
+                    <div class="stat-label">总收入</div>
+                    <div class="stat-value" id="totalIncome">¥25,680</div>
+                    <div class="stat-change">较上月 +12%</div>
+                </div>
+                <div class="stat-card expense">
+                    <div class="stat-label">总支出</div>
+                    <div class="stat-value" id="totalExpense">¥18,450</div>
+                    <div class="stat-change">较上月 +8%</div>
+                </div>
+                <div class="stat-card balance">
+                    <div class="stat-label">当前余额</div>
+                    <div class="stat-value" id="currentBalance">¥7,230</div>
+                    <div class="stat-change">较上月 +5%</div>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="fund-type-filter">收支类型</label>
+                    <select id="fund-type-filter">
+                        <option value="all">全部</option>
+                        <option value="income">收入</option>
+                        <option value="expense">支出</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="fund-date-filter">日期范围</label>
+                    <input type="date" id="fund-date-filter">
+                </div>
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>日期</th>
+                        <th>类型</th>
+                        <th>金额</th>
+                        <th>描述</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="fundTableBody">
+                    <!-- 资金记录将通过JavaScript动态添加 -->
+                </tbody>
+            </table>
+        </section>
+        
+        <!-- 报表中心部分 -->
+        <section id="reports" class="section">
+            <div class="section-header">
+                <h2 class="section-title">报表中心</h2>
+                <div>
+                    <select id="report-period">
+                        <option value="month">本月</option>
+                        <option value="quarter">本季度</option>
+                        <option value="year">本年度</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-box">
+                    <h3>收支对比</h3>
+                    <canvas id="incomeExpenseChart"></canvas>
+                </div>
+                <div class="chart-box">
+                    <h3>支出分类</h3>
+                    <canvas id="expenseCategoryChart"></canvas>
+                </div>
+                <div class="chart-box">
+                    <h3>月度趋势</h3>
+                    <canvas id="monthlyTrendChart"></canvas>
+                </div>
+                <div class="chart-box">
+                    <h3>收入来源</h3>
+                    <canvas id="incomeSourceChart"></canvas>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <!-- 费用报销模态框 -->
+    <div class="modal" id="expenseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新增费用报销</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="expenseForm">
+                <div class="form-group">
+                    <label for="expense-date">日期</label>
+                    <input type="date" id="expense-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="expense-type">费用类型</label>
+                    <select id="expense-type" required>
+                        <option value="">请选择</option>
+                        <option value="travel">差旅费</option>
+                        <option value="meal">餐饮费</option>
+                        <option value="office">办公费</option>
+                        <option value="other">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="expense-amount">金额</label>
+                    <input type="number" id="expense-amount" min="0" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="expense-description">描述</label>
+                    <textarea id="expense-description" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">提交报销</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 资金管理模态框 -->
+    <div class="modal" id="fundModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新增资金记录</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="fundForm">
+                <div class="form-group">
+                    <label for="fund-date">日期</label>
+                    <input type="date" id="fund-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="fund-type">类型</label>
+                    <select id="fund-type" required>
+                        <option value="">请选择</option>
+                        <option value="income">收入</option>
+                        <option value="expense">支出</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="fund-category">分类</label>
+                    <select id="fund-category" required>
+                        <option value="">请选择</option>
+                        <option value="salary">工资</option>
+                        <option value="investment">投资</option>
+                        <option value="shopping">购物</option>
+                        <option value="entertainment">娱乐</option>
+                        <option value="other">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="fund-amount">金额</label>
+                    <input type="number" id="fund-amount" min="0" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="fund-description">描述</label>
+                    <textarea id="fund-description" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">保存记录</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 简易财务管理系统 | 设计用于演示目的</p>
+        </div>
+    </footer>
+    
+    <script>
+        // 示例数据
+        let expenses = [
+            { id: 1, date: '2024-10-27', type: 'travel', amount: 1200, description: '北京出差交通费', status: '待审批' },
+            { id: 2, date: '2024-10-25', type: 'meal', amount: 350, description: '客户招待餐费', status: '已批准' },
+            { id: 3, date: '2024-10-20', type: 'office', amount: 480, description: '购买办公用品', status: '已报销' },
+            { id: 4, date: '2024-10-15', type: 'other', amount: 200, description: '其他费用', status: '已驳回' }
+        ];
+        
+        let funds = [
+            { id: 1, date: '2024-10-27', type: 'income', category: 'salary', amount: 15000, description: '10月份工资' },
+            { id: 2, date: '2024-10-26', type: 'expense', category: 'shopping', amount: 1200, description: '购买电子产品' },
+            { id: 3, date: '2024-10-25', type: 'income', category: 'investment', amount: 800, description: '股票收益' },
+            { id: 4, date: '2024-10-20', type: 'expense', category: 'entertainment', amount: 350, description: '电影票和餐饮' },
+            { id: 5, date: '2024-10-15', type: 'expense', category: 'other', amount: 200, description: '其他支出' }
+        ];
+        
+        // DOM元素
+        const sections = document.querySelectorAll('.section');
+        const navLinks = document.querySelectorAll('.nav-links a');
+        const expenseTableBody = document.getElementById('expenseTableBody');
+        const fundTableBody = document.getElementById('fundTableBody');
+        const expenseModal = document.getElementById('expenseModal');
+        const fundModal = document.getElementById('fundModal');
+        const addExpenseBtn = document.getElementById('addExpenseBtn');
+        const addFundBtn = document.getElementById('addFundBtn');
+        const closeModals = document.querySelectorAll('.close-modal');
+        const expenseForm = document.getElementById('expenseForm');
+        const fundForm = document.getElementById('fundForm');
+        
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            renderExpenses();
+            renderFunds();
+            updateStats();
+            initCharts();
+            
+            // 导航切换
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // 更新活动链接
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // 显示对应部分
+                    const targetId = this.getAttribute('href').substring(1);
+                    sections.forEach(section => {
+                        section.classList.remove('active');
+                        if (section.id === targetId) {
+                            section.classList.add('active');
+                        }
+                    });
+                });
+            });
+            
+            // 打开费用报销模态框
+            addExpenseBtn.addEventListener('click', function() {
+                expenseModal.classList.add('active');
+            });
+            
+            // 打开资金管理模态框
+            addFundBtn.addEventListener('click', function() {
+                fundModal.classList.add('active');
+            });
+            
+            // 关闭模态框
+            closeModals.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    expenseModal.classList.remove('active');
+                    fundModal.classList.remove('active');
+                });
+            });
+            
+            // 点击模态框外部关闭
+            window.addEventListener('click', function(e) {
+                if (e.target === expenseModal) {
+                    expenseModal.classList.remove('active');
+                }
+                if (e.target === fundModal) {
+                    fundModal.classList.remove('active');
+                }
+            });
+            
+            // 提交费用报销表单
+            expenseForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const newExpense = {
+                    id: expenses.length + 1,
+                    date: document.getElementById('expense-date').value,
+                    type: document.getElementById('expense-type').value,
+                    amount: parseFloat(document.getElementById('expense-amount').value),
+                    description: document.getElementById('expense-description').value,
+                    status: '待审批'
+                };
+                
+                expenses.push(newExpense);
+                renderExpenses();
+                expenseModal.classList.remove('active');
+                expenseForm.reset();
+            });
+            
+            // 提交资金管理表单
+            fundForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const newFund = {
+                    id: funds.length + 1,
+                    date: document.getElementById('fund-date').value,
+                    type: document.getElementById('fund-type').value,
+                    category: document.getElementById('fund-category').value,
+                    amount: parseFloat(document.getElementById('fund-amount').value),
+                    description: document.getElementById('fund-description').value
+                };
+                
+                funds.push(newFund);
+                renderFunds();
+                updateStats();
+                fundModal.classList.remove('active');
+                fundForm.reset();
+            });
+            
+            // 渲染费用报销表格
+            function renderExpenses() {
+                expenseTableBody.innerHTML = '';
+                
+                expenses.forEach(expense => {
+                    const row = document.createElement('tr');
+                    
+                    // 根据状态设置颜色
+                    let statusClass = '';
+                    if (expense.status === '已批准') statusClass = 'amount-income';
+                    if (expense.status === '已驳回') statusClass = 'amount-expense';
+                    
+                    row.innerHTML = `
+                        <td>${expense.date}</td>
+                        <td>${getExpenseTypeText(expense.type)}</td>
+                        <td class="amount-expense">¥${expense.amount.toFixed(2)}</td>
+                        <td>${expense.description}</td>
+                        <td class="${statusClass}">${expense.status}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn edit">编辑</button>
+                                <button class="action-btn delete">删除</button>
+                            </div>
+                        </td>
+                    `;
+                    
+                    expenseTableBody.appendChild(row);
+                });
+            }
+            
+            // 渲染资金管理表格
+            function renderFunds() {
+                fundTableBody.innerHTML = '';
+                
+                funds.forEach(fund => {
+                    const row = document.createElement('tr');
+                    
+                    row.innerHTML = `
+                        <td>${fund.date}</td>
+                        <td>${getFundTypeText(fund.type)}</td>
+                        <td class="${fund.type === 'income' ? 'amount-income' : 'amount-expense'}">${fund.type === 'income' ? '+' : '-'}¥${fund.amount.toFixed(2)}</td>
+                        <td>${fund.description}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn edit">编辑</button>
+                                <button class="action-btn delete">删除</button>
+                            </div>
+                        </td>
+                    `;
+                    
+                    fundTableBody.appendChild(row);
+                });
+            }
+            
+            // 更新统计信息
+            function updateStats() {
+                let totalIncome = 0;
+                let totalExpense = 0;
+                
+                funds.forEach(fund => {
+                    if (fund.type === 'income') {
+                        totalIncome += fund.amount;
+                    } else {
+                        totalExpense += fund.amount;
+                    }
+                });
+                
+                document.getElementById('totalIncome').textContent = `¥${totalIncome.toFixed(2)}`;
+                document.getElementById('totalExpense').textContent = `¥${totalExpense.toFixed(2)}`;
+                document.getElementById('currentBalance').textContent = `¥${(totalIncome - totalExpense).toFixed(2)}`;
+            }
+            
+            // 初始化图表
+            function initCharts() {
+                // 收支对比图表
+                const incomeExpenseCtx = document.getElementById('incomeExpenseChart').getContext('2d');
+                new Chart(incomeExpenseCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月'],
+                        datasets: [
+                            {
+                                label: '收入',
+                                data: [12000, 19000, 15000, 18000, 22000, 21000, 23000, 24000, 20000, 25680],
+                                backgroundColor: 'rgba(76, 201, 240, 0.7)',
+                                borderColor: 'rgba(76, 201, 240, 1)',
+                                borderWidth: 1
+                            },
+                            {
+                                label: '支出',
+                                data: [8000, 12000, 10000, 15000, 18000, 17000, 19000, 20000, 16000, 18450],
+                                backgroundColor: 'rgba(247, 37, 133, 0.7)',
+                                borderColor: 'rgba(247, 37, 133, 1)',
+                                borderWidth: 1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+                
+                // 支出分类图表
+                const expenseCategoryCtx = document.getElementById('expenseCategoryChart').getContext('2d');
+                new Chart(expenseCategoryCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['餐饮', '交通', '购物', '娱乐', '其他'],
+                        datasets: [{
+                            data: [25, 20, 30, 15, 10],
+                            backgroundColor: [
+                                'rgba(76, 201, 240, 0.7)',
+                                'rgba(67, 97, 238, 0.7)',
+                                'rgba(247, 37, 133, 0.7)',
+                                'rgba(248, 150, 30, 0.7)',
+                                'rgba(108, 117, 125, 0.7)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true
+                    }
+                });
+                
+                // 月度趋势图表
+                const monthlyTrendCtx = document.getElementById('monthlyTrendChart').getContext('2d');
+                new Chart(monthlyTrendCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月'],
+                        datasets: [
+                            {
+                                label: '收入趋势',
+                                data: [12000, 19000, 15000, 18000, 22000, 21000, 23000, 24000, 20000, 25680],
+                                borderColor: 'rgba(76, 201, 240, 1)',
+                                backgroundColor: 'rgba(76, 201, 240, 0.1)',
+                                borderWidth: 2,
+                                tension: 0.3
+                            },
+                            {
+                                label: '支出趋势',
+                                data: [8000, 12000, 10000, 15000, 18000, 17000, 19000, 20000, 16000, 18450],
+                                borderColor: 'rgba(247, 37, 133, 1)',
+                                backgroundColor: 'rgba(247, 37, 133, 0.1)',
+                                borderWidth: 2,
+                                tension: 0.3
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+                
+                // 收入来源图表
+                const incomeSourceCtx = document.getElementById('incomeSourceChart').getContext('2d');
+                new Chart(incomeSourceCtx, {
+                        type: 'pie',
+                        data: {
+                            labels: ['工资', '投资', '奖金', '其他'],
+                            datasets: [{
+                                data: [65, 20, 10, 5],
+                                backgroundColor: [
+                                    'rgba(67, 97, 238, 0.7)',
+                                    'rgba(76, 201, 240, 0.7)',
+                                    'rgba(72, 149, 239, 0.7)',
+                                    'rgba(108, 117, 125, 0.7)'
+                                ],
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true
+                        }
+                    });
+                }
+                
+                // 获取费用类型文本
+                function getExpenseTypeText(type) {
+                    const types = {
+                        'travel': '差旅费',
+                        'meal': '餐饮费',
+                        'office': '办公费',
+                        'other': '其他'
+                    };
+                    return types[type] || type;
+                }
+                
+                // 获取资金类型文本
+                function getFundTypeText(type) {
+                    return type === 'income' ? '收入' : '支出';
+                }
+            </script>
+        </body>
+        </html>
